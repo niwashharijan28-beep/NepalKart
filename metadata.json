@@ -1,0 +1,6 @@
+{
+  "name": "NepalKart",
+  "description": "Nepal's online shopping app inspired by Flipkart with NPR pricing, deals, categories, wishlist, cart, saved addresses, and order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

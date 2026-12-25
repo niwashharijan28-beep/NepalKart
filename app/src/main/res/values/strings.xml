@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">NepalKart</string>
+    <string name="brand_tagline">Nepal\'s Online Shopping App</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="search_placeholder">Search mobiles, fashion, groceries…</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_categories">Categories</string>
+    <string name="tab_orders">Orders</string>
+    <string name="tab_cart">Cart</string>
+    <string name="tab_account">Account</string>
+    <string name="btn_add_to_cart">Add to Cart</string>
+    <string name="btn_buy_now">Buy Now</string>
+    <string name="btn_place_order">Place Order</string>
+    <string name="empty_cart_title">Your cart is empty</string>
+    <string name="empty_cart_subtitle">Discover top deals across Nepal and add items to your cart.</string>
+    <string name="empty_orders_title">No orders yet</string>
+    <string name="empty_orders_subtitle">Orders you place will appear here with live tracking status.</string>
+    <string name="empty_wishlist_title">Your wishlist is empty</string>
+    <string name="empty_wishlist_subtitle">Tap the heart icon on any product to save it for later.</string>
+    <string name="empty_addresses_title">No saved addresses</string>
+    <string name="empty_addresses_subtitle">Add a delivery address in Kathmandu, Pokhara, Lalitpur, or anywhere in Nepal.</string>
+</resources>

@@ -1,0 +1,239 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(value) {
+      return value is timestamp && value <= request.time;
+    }
+
+    // Validation blueprint: UserProfile
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.selectedCity is string && data.selectedCity.size() >= 2 && data.selectedCity.size() <= 60 &&
+             data.plusCoins is int && data.plusCoins >= 0 && data.plusCoins <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation blueprint: CartItem
+    function isValidCartItem(data) {
+      return data.productId is string && isValidId(data.productId) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+             data.unitPriceNpr is int && data.unitPriceNpr >= 1 && data.unitPriceNpr <= 5000000 &&
+             data.mrpNpr is int && data.mrpNpr >= data.unitPriceNpr && data.mrpNpr <= 10000000 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 20 &&
+             (!('selectedVariant' in data) || (data.selectedVariant is string && data.selectedVariant.size() <= 60)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation blueprint: WishlistItem
+    function isValidWishlistItem(data) {
+      return data.productId is string && isValidId(data.productId) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+             data.unitPriceNpr is int && data.unitPriceNpr >= 1 && data.unitPriceNpr <= 5000000 &&
+             data.mrpNpr is int && data.mrpNpr >= data.unitPriceNpr && data.mrpNpr <= 10000000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // Validation blueprint: DeliveryAddress
+    function isValidDeliveryAddress(data) {
+      return data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 80 &&
+             data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 &&
+             data.province is string && data.province.size() >= 2 && data.province.size() <= 60 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.area is string && data.area.size() >= 3 && data.area.size() <= 160 &&
+             (!('landmark' in data) || (data.landmark is string && data.landmark.size() <= 120)) &&
+             data.addressType is string && data.addressType in ['HOME', 'WORK', 'OTHER'] &&
+             data.defaultAddress is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation blueprint: OrderRecord
+    function isValidOrderRecord(data) {
+      return data.orderNumber is string && data.orderNumber.size() >= 5 && data.orderNumber.size() <= 40 &&
+             data.status is string && data.status in ['PLACED', 'PACKED', 'SHIPPED', 'DELIVERED', 'CANCELLED'] &&
+             data.paymentMethod is string && data.paymentMethod in ['COD', 'ESEWA', 'KHALTI', 'FONEPAY', 'CARD'] &&
+             data.subtotalNpr is int && data.subtotalNpr >= 1 && data.subtotalNpr <= 50000000 &&
+             data.discountNpr is int && data.discountNpr >= 0 && data.discountNpr <= data.subtotalNpr &&
+             data.deliveryFeeNpr is int && data.deliveryFeeNpr >= 0 && data.deliveryFeeNpr <= 5000 &&
+             data.totalNpr is int && data.totalNpr >= 0 && data.totalNpr <= 50005000 &&
+             data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 200 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 300 &&
+             data.addressSnapshot is string && data.addressSnapshot.size() >= 5 && data.addressSnapshot.size() <= 300 &&
+             data.firstProductId is string && isValidId(data.firstProductId) &&
+             data.firstProductTitle is string && data.firstProductTitle.size() >= 2 && data.firstProductTitle.size() <= 140 &&
+             data.firstProductCategory is string && data.firstProductCategory.size() >= 2 && data.firstProductCategory.size() <= 40 &&
+             data.estimatedDelivery is string && data.estimatedDelivery.size() >= 3 && data.estimatedDelivery.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation blueprint: ProductReview
+    function isValidProductReview(data) {
+      return data.productId is string && isValidId(data.productId) &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.comment is string && data.comment.size() >= 4 && data.comment.size() <= 600 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'selectedCity', 'plusCoins', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'selectedCity', 'plusCoins', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'selectedCity', 'plusCoins', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Shopping cart subcollection
+      match /cart/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().productId == productId &&
+                         incoming().keys().hasAll(['productId', 'title', 'brand', 'category', 'unitPriceNpr', 'mrpNpr', 'quantity', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['productId', 'title', 'brand', 'category', 'unitPriceNpr', 'mrpNpr', 'quantity', 'selectedVariant', 'createdAt', 'updatedAt']) &&
+                         isValidCartItem(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         isValidCartItem(incoming()) &&
+                         incoming().productId == existing().productId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'selectedVariant', 'unitPriceNpr', 'mrpNpr', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      // Wishlist subcollection
+      match /wishlist/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().productId == productId &&
+                         incoming().keys().hasAll(['productId', 'title', 'brand', 'category', 'unitPriceNpr', 'mrpNpr', 'createdAt']) &&
+                         incoming().keys().hasOnly(['productId', 'title', 'brand', 'category', 'unitPriceNpr', 'mrpNpr', 'createdAt']) &&
+                         isValidWishlistItem(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      // Saved Nepal delivery addresses subcollection
+      match /addresses/{addressId} {
+        allow get: if isOwner(userId) && isValidId(addressId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         incoming().keys().hasAll(['recipientName', 'phone', 'province', 'city', 'area', 'addressType', 'defaultAddress', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['recipientName', 'phone', 'province', 'city', 'area', 'landmark', 'addressType', 'defaultAddress', 'createdAt', 'updatedAt']) &&
+                         isValidDeliveryAddress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         isValidDeliveryAddress(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['recipientName', 'phone', 'province', 'city', 'area', 'landmark', 'addressType', 'defaultAddress', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(addressId);
+      }
+
+      // Orders subcollection (terminal state locked once DELIVERED or CANCELLED)
+      match /orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().status == 'PLACED' &&
+                         incoming().keys().hasAll(['orderNumber', 'status', 'paymentMethod', 'subtotalNpr', 'discountNpr', 'deliveryFeeNpr', 'totalNpr', 'itemCount', 'itemsSummary', 'addressSnapshot', 'firstProductId', 'firstProductTitle', 'firstProductCategory', 'estimatedDelivery', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['orderNumber', 'status', 'paymentMethod', 'subtotalNpr', 'discountNpr', 'deliveryFeeNpr', 'totalNpr', 'itemCount', 'itemsSummary', 'addressSnapshot', 'firstProductId', 'firstProductTitle', 'firstProductCategory', 'estimatedDelivery', 'createdAt', 'updatedAt']) &&
+                         isValidOrderRecord(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidOrderRecord(incoming()) &&
+                         existing().status in ['PLACED', 'PACKED'] &&
+                         incoming().status == 'CANCELLED' &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if false;
+      }
+
+      // Reviews subcollection
+      match /reviews/{reviewId} {
+        allow get: if isOwner(userId) && isValidId(reviewId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reviewId) &&
+                         incoming().keys().hasAll(['productId', 'rating', 'title', 'comment', 'authorName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['productId', 'rating', 'title', 'comment', 'authorName', 'createdAt', 'updatedAt']) &&
+                         isValidProductReview(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(reviewId) &&
+                         isValidProductReview(incoming()) &&
+                         incoming().productId == existing().productId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'title', 'comment', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(reviewId);
+      }
+    }
+  }
+}

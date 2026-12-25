@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated shopper profile and preferences for NepalKart",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "Shopper display name" },
+        "email": { "type": "string", "format": "email", "description": "Shopper email address" },
+        "selectedCity": { "type": "string", "description": "Selected delivery city in Nepal" },
+        "plusCoins": { "type": "integer", "description": "Earned NepalKart SuperCoins balance" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "selectedCity", "plusCoins", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Product item saved in a user's shopping cart",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Catalog product identifier" },
+        "title": { "type": "string", "description": "Product display title" },
+        "brand": { "type": "string", "description": "Product brand name" },
+        "category": { "type": "string", "description": "Product category key" },
+        "unitPriceNpr": { "type": "integer", "description": "Selling price per unit in NPR" },
+        "mrpNpr": { "type": "integer", "description": "Original MRP per unit in NPR" },
+        "quantity": { "type": "integer", "description": "Quantity in cart (1..20)" },
+        "selectedVariant": { "type": "string", "description": "Optional chosen color/size variant" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Added timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Updated timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["productId", "title", "brand", "category", "unitPriceNpr", "mrpNpr", "quantity", "createdAt", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Product bookmarked in a user's wishlist",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Catalog product identifier" },
+        "title": { "type": "string", "description": "Product display title" },
+        "brand": { "type": "string", "description": "Product brand name" },
+        "category": { "type": "string", "description": "Product category key" },
+        "unitPriceNpr": { "type": "integer", "description": "Selling price in NPR" },
+        "mrpNpr": { "type": "integer", "description": "Original MRP in NPR" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Saved timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["productId", "title", "brand", "category", "unitPriceNpr", "mrpNpr", "createdAt"]
+    },
+    "DeliveryAddress": {
+      "title": "DeliveryAddress",
+      "description": "Saved delivery address in Nepal",
+      "type": "object",
+      "properties": {
+        "recipientName": { "type": "string", "description": "Recipient full name" },
+        "phone": { "type": "string", "description": "Nepal contact phone number" },
+        "province": { "type": "string", "description": "Nepal province name" },
+        "city": { "type": "string", "description": "City or municipality" },
+        "area": { "type": "string", "description": "Tole, ward, or street area" },
+        "landmark": { "type": "string", "description": "Optional nearby landmark" },
+        "addressType": { "type": "string", "enum": ["HOME", "WORK", "OTHER"], "description": "Address label type" },
+        "defaultAddress": { "type": "boolean", "description": "Whether this is the default shipping address" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["recipientName", "phone", "province", "city", "area", "addressType", "defaultAddress", "createdAt", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Placed customer order with tracking state and pricing summary",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "description": "Human-readable order code e.g. NK-2026-1042" },
+        "status": { "type": "string", "enum": ["PLACED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"], "description": "Order fulfillment status" },
+        "paymentMethod": { "type": "string", "enum": ["COD", "ESEWA", "KHALTI", "FONEPAY", "CARD"], "description": "Selected payment method in Nepal" },
+        "subtotalNpr": { "type": "integer", "description": "Gross items subtotal in NPR" },
+        "discountNpr": { "type": "integer", "description": "Total discount in NPR" },
+        "deliveryFeeNpr": { "type": "integer", "description": "Delivery charge in NPR" },
+        "totalNpr": { "type": "integer", "description": "Final payable amount in NPR" },
+        "itemCount": { "type": "integer", "description": "Total unit quantity ordered" },
+        "itemsSummary": { "type": "string", "description": "Short summary of ordered items" },
+        "addressSnapshot": { "type": "string", "description": "Delivery address snapshot at checkout" },
+        "firstProductId": { "type": "string", "description": "Primary product ID for quick reorder/review" },
+        "firstProductTitle": { "type": "string", "description": "Primary product display title" },
+        "firstProductCategory": { "type": "string", "description": "Primary product category" },
+        "estimatedDelivery": { "type": "string", "description": "Estimated delivery window label" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Order creation timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last status update timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["orderNumber", "status", "paymentMethod", "subtotalNpr", "discountNpr", "deliveryFeeNpr", "totalNpr", "itemCount", "itemsSummary", "addressSnapshot", "firstProductId", "firstProductTitle", "firstProductCategory", "estimatedDelivery", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Shopper review and rating authored for a product",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Reviewed catalog product ID" },
+        "rating": { "type": "integer", "description": "Star rating from 1 to 5" },
+        "title": { "type": "string", "description": "Short review headline" },
+        "comment": { "type": "string", "description": "Detailed review body" },
+        "authorName": { "type": "string", "description": "Reviewer display name" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Review creation timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Review edit timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": ["productId", "rating", "title", "comment", "authorName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private shopper profile scoped to authenticated user"
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "CartItem" },
+      "description": "Authenticated user's persistent shopping cart items"
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "WishlistItem" },
+      "description": "Authenticated user's saved wishlist products"
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "DeliveryAddress" },
+      "description": "Authenticated user's saved delivery addresses in Nepal"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "OrderRecord" },
+      "description": "Authenticated user's placed orders and fulfillment history"
+    },
+    "/users/{userId}/reviews/{reviewId}": {
+      "schema": { "$ref": "ProductReview" },
+      "description": "Authenticated user's authored product reviews"
+    }
+  }
+}
